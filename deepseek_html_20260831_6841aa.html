@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>🥇 Gold Monitor - SND & Fundamental</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 70px;
+        }
+
+        /* Mobile Navigation */
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            border-top: 2px solid #ffd700;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            text-align: center;
+            color: #ccc;
+            text-decoration: none;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #ffd700;
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: #ffd700;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,215,0,0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            color: #ffd700;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ffd700;
+        }
+
+        /* Price Display */
+        .price-display {
+            font-size: 2.5rem;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .price-change {
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .positive { color: #00ff00; }
+        .negative { color: #ff4444; }
+
+        /* SND Zones */
+        .snd-zone {
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .support-zone {
+            background: rgba(0,255,0,0.1);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+        }
+
+        .resistance-zone {
+            background: rgba(255,0,0,0.1);
+            border: 2px solid #ff4444;
+            color: #ff4444;
+        }
+
+        .demand-zone {
+            background: rgba(0,150,255,0.1);
+            border: 2px solid #0096ff;
+            color: #0096ff;
+        }
+
+        .supply-zone {
+            background: rgba(255,150,0,0.1);
+            border: 2px solid #ff9600;
+            color: #ff9600;
+        }
+
+        /* Indicators */
+        .indicator-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            border-left: 3px solid #ffd700;
+            font-size: 0.85rem;
+        }
+
+        .indicator-value {
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(90deg, #ffd700, #ff8c00);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* News Items */
+        .news-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .news-item:active {
+            background: rgba(255,215,0,0.2);
+        }
+
+        .news-time {
+            color: #ffd700;
+            font-size: 0.75rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #ffd700;
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* Pull to refresh */
+        .pull-indicator {
+            text-align: center;
+            padding: 10px;
+            color: #ffd700;
+            font-size: 0.8rem;
+            display: none;
+        }
+
+        /* Loading animation */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,215,0,0.3);
+            border-radius: 50%;
+            border-top-color: #ffd700;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Mini chart */
+        .chart-container {
+            height: 150px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        /* Responsive font sizes */
+        @media (max-width: 480px) {
+            .price-display {
+                font-size: 2rem;
+            }
+            
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            
+            .card {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🥇 GOLD MONITOR</h1>
+        <p style="font-size: 0.75rem; color: #ccc;">SND & Fundamental Analysis</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Pull to refresh indicator -->
+        <div class="pull-indicator" id="pullIndicator">
+            <span class="spinner"></span> Updating...
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('overview', this)">📊 Overview</div>
+            <div class="tab" onclick="showTab('fundamental', this)">💰 Fundamental</div>
+            <div class="tab" onclick="showTab('snd', this)">🎯 SND Zones</div>
+            <div class="tab" onclick="showTab('news', this)">📰 News</div>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overviewTab">
+            <div class="card">
+                <h2>Live Gold Price (XAU/USD)</h2>
+                <div class="price-display" id="goldPrice">$2,045.50</div>
+                <div class="price-change positive" id="priceChange">+$12.30 (+0.60%)</div>
+                <div class="chart-container">
+                    <svg id="priceChart" width="100%" height="100%" viewBox="0 0 300 150">
+                        <polyline points="0,100 30,80 60,90 90,70 120,75 150,60 180,65 210,50 240,55 270,45 300,50" 
+                                 fill="none" stroke="#ffd700" stroke-width="2"/>
+                    </svg>
+                </div>
+                <button class="btn" onclick="updatePrice()" style="margin-top: 10px;">
+                    🔄 Update Price
+                </button>
+            </div>
+
+            <div class="card">
+                <h2>Quick Indicators</h2>
+                <div class="indicator-item">
+                    <span>RSI (14)</span>
+                    <span class="indicator-value">58.2</span>
+                </div>
+                <div class="indicator-item">
+                    <span>Trend</span>
+                    <span class="indicator-value positive">Bullish 📈</span>
+                </div>
+                <div class="indicator-item">
+                    <span>Support</span>
+                    <span class="indicator-value">$2,035</span>
+                </div>
+                <div class="indicator-item">
+                    <span>Resistance</span>
+                    <span class="indicator-value">$2,050</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fundamental Tab -->
+        <div id="fundamentalTab" style="display:none;">
+            <div class="card">
+                <h2>📊 Fundamental Analysis</h2>
+                <div class="indicator-item">
+                    <span>USD Index (DXY)</span>
+                    <span class="indicator-value">102.45</span>
+                </div>
+                <div class="indicator-item">
+                    <span>10-Year Treasury Yield</span>
+                    <span class="indicator-value">3.95%</span>
+                </div>
+                <div class="indicator-item">
+                    <span>Real Interest Rate</span>
+                    <span class="indicator-value">1.85%</span>
+                </div>
+                <div class="indicator-item">
+                    <span>Inflation Rate (CPI)</span>
+                    <span class="indicator-value">3.20%</span>
+                </div>
+                <div class="indicator-item">
+                    <span>Fed Rate</span>
+                    <span class="indicator-value">5.25% - 5.50%</span>
+                </div>
+                <div class="indicator-item">
+                    <span>Gold ETF Holdings</span>
+                    <span class="indicator-value">872.4 tons</span>
+                </div>
+                <div class="indicator-item">
+                    <span>Central Bank Buying</span>
+                    <span class="indicator-value positive">Strong 💪</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SND Tab -->
+        <div id="sndTab" style="display:none;">
+            <div class="card">
+                <h2>🎯 SND Analysis Zones</h2>
+                <div class="snd-zone resistance-zone">
+                    Resistance 3: $2,080
+                </div>
+                <div class="snd-zone resistance-zone">
+                    Resistance 2: $2,065
+                </div>
+                <div class="snd-zone resistance-zone">
+                    Resistance 1: $2,050
+                </div>
+                <div class="snd-zone supply-zone">
+                    Supply Zone: $2,060 - $2,075
+                </div>
+                <div class="snd-zone demand-zone">
+                    Demand Zone: $2,030 - $2,040
+                </div>
+                <div class="snd-zone support-zone">
+                    Support 1: $2,035
+                </div>
+                <div class="snd-zone support-zone">
+                    Support 2: $2,020
+                </div>
+                <div class="snd-zone support-zone">
+                    Support 3: $2,000
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📈 Technical Indicators</h2>
+                <div class="indicator-item">
+                    <span>RSI (14)</span>
+                    <span class="indicator-value">58.2</span>
+                </div>
+                <div class="indicator-item">
+                    <span>MACD</span>
+                    <span class="indicator-value positive">Bullish</span>
+                </div>
+                <div class="indicator-item">
+                    <span>MA (50)</span>
+                    <span class="indicator-value">$2,015</span>
+                </div>
+                <div class="indicator-item">
+                    <span>MA (200)</span>
+                    <span class="indicator-value">$1,980</span>
+                </div>
+                <div class="indicator-item">
+                    <span>Stochastic</span>
+                    <span class="indicator-value">72.5</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- News Tab -->
+        <div id="newsTab" style="display:none;">
+            <div class="card">
+                <h2>📰 Market News</h2>
+                <div class="news-item" onclick="showNews('Fed Meeting: Interest rate decision expected today. Market anticipates no change but hawkish tone could pressure gold.')">
+                    <div class="news-time">🕐 14:30 EST</div>
+                    <div><strong>Fed Meeting Decision</strong></div>
+                    <small>High Impact Event</small>
+                </div>
+                <div class="news-item" onclick="showNews('CPI Data: Inflation figures above expectations could strengthen USD and weaken gold.')">
+                    <div class="news-time">🕐 08:30 EST</div>
+                    <div><strong>US CPI Data Release</strong></div>
+                    <small>High Impact Event</small>
+                </div>
+                <div class="news-item" onclick="showNews('Geopolitical tensions in Middle East supporting safe-haven demand for gold.')">
+                    <div class="news-time">🕐 06:00 EST</div>
+                    <div><strong>Geopolitical Tensions</strong></div>
+                    <small>Medium Impact</small>
+                </div>
+                <div class="news-item" onclick="showNews('Central banks continue gold buying streak for 8th consecutive month.')">
+                    <div class="news-time">🕐 Yesterday</div>
+                    <div><strong>Central Bank Gold Purchases</strong></div>
+                    <small>Positive for Gold</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav">
+        <div class="nav-item active" onclick="showTab('overview', this, true)">
+            <span class="nav-icon">📊</span>
+            Overview
+        </div>
+        <div class="nav-item" onclick="showTab('fundamental', this, true)">
+            <span class="nav-icon">💰</span>
+            Fundamental
+        </div>
+        <div class="nav-item" onclick="showTab('snd', this, true)">
+            <span class="nav-icon">🎯</span>
+            SND Zones
+        </div>
+        <div class="nav-item" onclick="showTab('news', this, true)">
+            <span class="nav-icon">📰</span>
+            News
+        </div>
+    </div>
+
+    <script>
+        let currentPrice = 2045.50;
+        
+        // Tab switching function
+        function showTab(tabName, element, isNav = false) {
+            // Hide all tabs
+            const tabs = ['overview', 'fundamental', 'snd', 'news'];
+            tabs.forEach(tab => {
+                document.getElementById(tab + 'Tab').style.display = 'none';
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').style.display = 'block';
+            
+            // Update active states
+            if (isNav) {
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                element.classList.add('active');
+            } else {
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                element.classList.add('active');
+                
+                // Also update nav
+                const navMap = {
+                    'overview': 0,
+                    'fundamental': 1,
+                    'snd': 2,
+                    'news': 3
+                };
+                document.querySelectorAll('.nav-item').forEach((item, index) => {
+                    if (index === navMap[tabName]) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+            }
+            
+            // Scroll to top
+            window.scrollTo
